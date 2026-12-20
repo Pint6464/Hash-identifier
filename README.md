@@ -1,101 +1,351 @@
-# Hash-identifier
-**What is a hash?**
+# 🔐 Hash Identifier | Python Cybersecurity Project
 
-->A cryptographic hash function takes any input — a single byte, a password, a 4GB video file — and produces a fixed-length output that looks like random garbage. Same input always gives the same output. Different inputs give different outputs. And critically: if you only have the output, you cannot work backwards to the input.
+![Python](https://img.shields.io/badge/Python-3.13+-blue?logo=python)
+![Cybersecurity](https://img.shields.io/badge/Field-Cybersecurity-red)
+![Platform](https://img.shields.io/badge/Platform-Windows%20PowerShell-blue)
+![Project](https://img.shields.io/badge/Project-Hash%20Identification-green)
 
+## 📌 Project Overview
 
+Hash Identifier is a Python-based cybersecurity tool designed to identify potential hashing algorithms by analyzing hash strings.
 
-**A few properties that fall out of this:**
+The tool examines hash length, prefixes, and character patterns to identify possible algorithms and display confidence levels with explanations.
 
-->Deterministic. Same input, same output, every single time. This is the whole reason hashes are useful — you can store the hash of a password, and when someone logs in you re-hash what they typed and compare.
+In this project, I executed and tested the Hash Identifier tool using Windows PowerShell to understand how different cryptographic hash formats are identified.
 
-->Fixed-length output. Whether you hash "a" or the entire Bible, MD5 always produces 32 hex characters. SHA-256 always produces 64. This length is the first big clue we use to identify which algorithm was used.
+I successfully tested four different hash formats:
 
-->One-way. You can go from password → hash, but not from hash → password. There is no "un-hash" button. The only way to figure out which password produced a hash is to guess passwords and hash them yourself until you get a match. That guessing is what hashcat does.
+- MD5
+- SHA-256
+- MySQL5
+- bcrypt
 
-->Avalanche effect. Change one letter of the input and the entire output changes. "password" and "Password" produce hashes that share zero characters.
+The testing helped me understand hash identification techniques, algorithm recognition, and how multiple hashing algorithms can share similar characteristics.
 
+---
 
-**Why hashes exist (the password storage problem)?**
+## 🎯 Project Objectives
 
-Imagine you run a website. Users sign up with a password. The naive thing to do is store passwords in your database directly:
+- Understand cryptographic hash identification.
+- Explore different hashing algorithms.
+- Analyze hash lengths and recognizable prefixes.
+- Execute a Python-based security tool.
+- Understand confidence levels in hash identification.
+- Gain practical experience using PowerShell for cybersecurity testing.
 
+---
 
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|------------|---------|
+| Python | Hash identification tool |
+| Windows PowerShell | Command-line environment |
+| Hash Identifier | Hash algorithm recognition |
+| just | Executing the Python tool |
+| Cryptographic Hashing | Understanding hash structures |
+
+---
+
+## ⚙️ How the Tool Works
+
+Hash Identifier analyzes the input string and compares its characteristics against known hash formats.
+
+### 🔍 Hash Identification Workflow
+
+```text
+             ┌───────────────────────┐
+             │      User Input       │
+             │      Hash String      │
+             └───────────┬───────────┘
+                         │
+                         ▼
+             ┌───────────────────────┐
+             │   Analyze Hash Length │
+             │      and Prefix       │
+             └───────────┬───────────┘
+                         │
+                         ▼
+             ┌───────────────────────┐
+             │  Examine Character    │
+             │       Patterns        │
+             └───────────┬───────────┘
+                         │
+                         ▼
+             ┌───────────────────────┐
+             │ Compare Known Hash    │
+             │      Algorithms       │
+             └───────────┬───────────┘
+                         │
+                         ▼
+             ┌───────────────────────┐
+             │ Generate Possible     │
+             │ Algorithm Candidates  │
+             └───────────┬───────────┘
+                         │
+                         ▼
+             ┌───────────────────────┐
+             │ Display Algorithm,    │
+             │ Confidence & Reason   │
+             └───────────────────────┘
 ```
-+----------+------------+
-| username | password   |
-+----------+------------+
-| alice    | hunter2    |
-| bob      | letmein    |
-+----------+------------+
+
+---
+
+## 🚀 Project Execution
+
+I executed the Hash Identifier tool through Windows PowerShell.
+
+### Step 1: Navigate to the Project Directory
+
+```powershell
+cd C:\Users\viren\Cybersecurity-Projects\PROJECTS\foundations\hash-identifier
 ```
-This is a catastrophe waiting to happen. The moment somebody breaches your database — and someone always eventually does — every user is exposed. Worse, since people reuse passwords across sites, the attacker now has the keys to Alice's bank, Alice's email, and Alice's Netflix.
 
-The fix is to never store the password itself. Store its hash:
+### Step 2: Execute the Hash Identifier
 
+The following command was used to identify different hash formats:
+
+```powershell
+just run -- <hash_value>
 ```
-+----------+----------------------------------+
-| username | password_hash                    |
-+----------+----------------------------------+
-| alice    | 5f4dcc3b5aa765d61d8327deb882cf99 |  ← MD5("hunter2")... if it were
-| bob      | 0d107d09f5bbe40cade3de5c71e9e9b7 |     "password" (it isn't)
-+----------+----------------------------------+
+
+The tool analyzes the supplied input and displays possible matching algorithms.
+
+---
+
+# 🧪 Practical Testing and Results
+
+## 🔹 Test 1: MD5 Hash Identification
+
+### Input Hash
+
+```text
+5f4dcc3b5aa765d61d8327deb882cf99
 ```
-When Alice logs in, you hash what she just typed and compare it to the stored hash. If they match, she gets in. You never knew her password and you never have to.
-The attacker who steals this database now has hashes, not passwords. They have to guess every password by hashing candidate passwords and comparing. With a fast hash like MD5, a modern GPU can try billions of guesses per second. With a slow hash like bcrypt, it can try only thousands. That's the entire reason modern systems use slow hashes — not because they're "more secure" in some abstract way, but because they make guessing expensive.
 
-**The three signals a hash leaks about itself**
+### Command Executed
 
-
-
-This is the heart of the tool. A hash string carries up to three clues about its own origin: its prefix, its length, and its character set. We use these in order, strongest first.
-
-Signal 1: prefix (the strongest clue)
-Modern password hashes use a self-describing format called PHC string format (PHC stands for "Password Hashing Competition," the contest that gave us Argon2 in 2015). A PHC string starts with a marker that announces the algorithm:
+```powershell
+just run -- 5f4dcc3b5aa765d61d8327deb882cf99
 ```
-$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$RdescudvJCsgt3ub+b+dWRWJTmaaJObG
-^^^^^^^^^^
- │
- └─ "I am an Argon2id hash. You don't have to guess.
+
+### Results
+
+| Algorithm | Confidence | Reason |
+|-----------|------------|--------|
+| MD5 | Medium | 32 hexadecimal characters |
+| NTLM | Low | Also possible at this length |
+| MD4 | Low | Also possible at this length |
+| RIPEMD-128 | Low | Also possible at this length |
+
+### 🔍 Observation
+
+The tool identified MD5 as the most likely algorithm.
+
+However, it also detected NTLM, MD4, and RIPEMD-128 as possible candidates because these algorithms can produce hashes with the same hexadecimal length.
+
+### ✅ What I Learned
+
+Hash length alone cannot guarantee the exact hashing algorithm.
+
+Multiple algorithms may generate outputs with identical lengths, making additional information necessary for accurate identification.
+
+---
+
+## 🔹 Test 2: SHA-256 Hash Identification
+
+### Input Hash
+
+```text
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 ```
+
+### Command Executed
+
+```powershell
+just run -- e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 ```
+
+### Results
+
+| Algorithm | Confidence | Reason |
+|-----------|------------|--------|
+| SHA-256 | Medium | 64 hexadecimal characters |
+| SHA3-256 | Low | Also possible at this length |
+| BLAKE2s-256 | Low | Also possible at this length |
+| RIPEMD-256 | Low | Also possible at this length |
+
+### 🔍 Observation
+
+The tool identified SHA-256 as the most likely candidate.
+
+However, other algorithms producing 256-bit outputs were also listed.
+
+### ✅ What I Learned
+
+Different cryptographic algorithms may generate hash values of the same length.
+
+Therefore, hash identification requires examining multiple characteristics rather than relying exclusively on the number of characters.
+
+---
+
+## 🔹 Test 3: MySQL5 Hash Identification
+
+### Input Hash
+
+```text
+*A4B6157319038724E3560894F7F932C8886EBFCF
+```
+
+### Command Executed
+
+```powershell
+just run -- '*A4B6157319038724E3560894F7F932C8886EBFCF'
+```
+
+### Results
+
+| Algorithm | Confidence | Reason |
+|-----------|------------|--------|
+| MySQL5 | High | Starts with * followed by 40 uppercase hexadecimal characters |
+
+### 🔍 Observation
+
+The tool identified MySQL5 with high confidence.
+
+Unlike the previous tests, this hash contained a distinctive structure that helped the tool identify its format more confidently.
+
+### ✅ What I Learned
+
+Some hash formats contain recognizable prefixes or structural patterns.
+
+These characteristics can provide stronger identification signals than hash length alone.
+
+---
+
+## 🔹 Test 4: bcrypt Hash Identification
+
+### Input Hash
+
+```text
 $2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQNQy.uK4Of2T7G.VHvgvWK
-^^^^
- │
- └─ "I am a bcrypt hash, variant 2b, cost factor 12."
 ```
-When a hash announces itself like this, identification is essentially free — you just compare prefixes. The tool reports HIGH confidence for prefix matches because the hash literally told you what it is. The PHC spec is documented here if you want the full grammar.
 
-Old hashes do not do this. MD5 and SHA-1 just give you the raw hex digest with no prefix. Which is why the modern shift to PHC was a big deal — it makes the system self-documenting.
+### Command Executed
 
- **length (the second-strongest clue)**
-
-
- 
- Hash functions emit fixed-length output. If you see no prefix but you have 64 hex characters, you can be confident it came from one of the 256-bit hash family (SHA-256, SHA3-256, BLAKE2s-256, RIPEMD-256).
-Each algorithm always emits the same number of bytes:
+```powershell
+just run -- '$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQNQy.uK4Of2T7G.VHvgvWK'
 ```
-algorithm        bytes      hex chars
-─────────────────────────────────────
-MD5              16           32
-SHA-1            20           40
-SHA-224          28           56
-SHA-256          32           64
-SHA-384          48           96
-SHA-512          64          128
-```
-**charset (used as a sanity check)**
 
+### Results
 
+| Algorithm | Confidence | Reason |
+|-----------|------------|--------|
+| bcrypt | High | Recognizable $2b$ prefix |
 
-The character set of the hash narrows things further. Three common alphabets show up:
+### 🔍 Observation
 
-Hex: only 0-9a-f (or 0-9A-F if uppercase). Used by raw MD5, SHA-family, NTLM, etc.
-Base64-ish: 0-9A-Za-z+/=. Used by LDAP and some Java password formats.
-crypt(3) base64: a peculiar alphabet ./0-9A-Za-z (note the . and / at the start, no = for padding). Used by bcrypt and the old Unix crypt formats.
-A string with + in it is not a hex hash. A string with * followed by 40 uppercase hex characters is almost certainly MySQL5 (and only MySQL5 — because MySQL prints its hashes using the %02X C format specifier, which is uppercase-only).
+The tool successfully identified bcrypt with high confidence.
 
-Charset alone rarely identifies anything, but it's the tiebreaker that lets us rule things out. For example, the helper _is_mysql5 in the code refuses to match if the body is lowercase, because real MySQL5 output is always uppercase. Better to say "I don't know" than to lie with confidence.
+The recognizable `$2b$` prefix allowed the tool to distinguish bcrypt from other hashing algorithms.
+
+### ✅ What I Learned
+
+Some password hashing formats include prefixes that provide information about the algorithm.
+
+Recognizing these prefixes is useful when analyzing password hashes during authorized security assessments.
+
+---
+
+## 📊 Testing Summary
+
+The following table summarizes the results obtained during practical testing.
+
+| Test | Hash Algorithm | Confidence | Identification Method |
+|------|----------------|------------|----------------------|
+| 1 | MD5 | Medium | Hash length |
+| 2 | SHA-256 | Medium | Hash length |
+| 3 | MySQL5 | High | Structural pattern |
+| 4 | bcrypt | High | Algorithm prefix |
+
+### Key Findings
+
+1. MD5 and SHA-256 were identified using hexadecimal hash lengths.
+2. Multiple algorithms appeared as possible candidates for the same hash length.
+3. MySQL5 was identified using its distinctive structure.
+4. bcrypt was identified using its recognizable prefix.
+5. Prefix-based identification produced high-confidence results in the tested examples.
+
+---
+
+### 1. Cryptographic Hashing
+
+Hashing is a one-way mathematical process that converts input data into a fixed-length digest.
+
+Hash functions are commonly used for:
+
+- Password verification
+- File integrity checking
+- Digital signatures
+- Data integrity verification
+
+### 2. Hash Identification
+
+Hash identification involves analyzing the structure of a hash string to determine which algorithms may have generated it.
+
+### 3. Hash Length Analysis
+
+Different algorithms generate digests of different lengths.
+
+For example:
+
+| Algorithm | Hexadecimal Length |
+|-----------|-------------------|
+| MD5 | 32 |
+| SHA-1 | 40 |
+| SHA-256 | 64 |
+| SHA-512 | 128 |
+
+However, different algorithms can share the same output length.
+
+### 4. Prefix-Based Identification
+
+Certain password hashing formats contain recognizable prefixes.
+
+Examples:
+
+- `$2b$` indicates bcrypt.
+- `$argon2id$` indicates Argon2id.
+- `$apr1$` indicates Apache MD5-crypt.
+
+### 5. Confidence-Based Identification
+
+The tool displays confidence levels to communicate how strongly the input matches a particular hash format.
+
+High confidence indicates a stronger format match, not mathematical proof of the algorithm used.
+
+---
+
+## 🎯 Skills Practiced
+
+- Cryptographic Hash Identification
+- Hash Structure Analysis
+- Python Security Tool Execution
+- Windows PowerShell
+- Command-Line Operations
+- Pattern Recognition
+- Cybersecurity Fundamentals
+- Security Tool Testing
+
+---
+
+## ⚠️ Limitations
+
+- Hash length alone cannot definitively identify an algorithm.
+- Multiple hash algorithms may share similar characteristics.
+- Confidence levels do not guarantee identification accuracy.
+- Hash identification does not decrypt or 
 
 
 
